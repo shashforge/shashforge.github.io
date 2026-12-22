@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 540" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <style>
+          .panel { fill: #ffffff; stroke: #c9c9c9; stroke-width: 1.2; rx: 8; }
+          .h { font-size: 15px; font-weight: 700; fill: #1a1a1a; }
+          .t { font-size: 12.5px; fill: #333333; }
+          .s { font-size: 11px; fill: #666666; }
+          .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; }
+          .tok { stroke-width: 1.4; rx: 5; }
+          .arrow { stroke: #555555; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+    </style>
+    <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#555555"/>
+          </marker>
+    </defs>
+
+    <rect x="0" y="0" width="920" height="540" fill="#fafafa"/>
+    <text x="24" y="34" class="h" font-size="18">Speculative sampling: one target pass, several tokens, zero drift</text>
+
+    <!-- Panel 1: draft -->
+    <rect x="24" y="56" width="268" height="150" class="panel" rx="8"/>
+    <text x="40" y="82" class="h">1 · Draft model q (cheap)</text>
+    <text x="40" y="102" class="t">proposes γ = 4 tokens, serially</text>
+    <g class="mono" font-size="13">
+          <rect x="40"  y="116" width="52" height="30" rx="5" class="tok" fill="#e3f0fb" stroke="#1565c0"/>
+          <rect x="100" y="116" width="52" height="30" rx="5" class="tok" fill="#e3f0fb" stroke="#1565c0"/>
+          <rect x="160" y="116" width="52" height="30" rx="5" class="tok" fill="#e3f0fb" stroke="#1565c0"/>
+          <rect x="220" y="116" width="52" height="30" rx="5" class="tok" fill="#e3f0fb" stroke="#1565c0"/>
+          <text x="66"  y="136" text-anchor="middle" fill="#1565c0">x₁</text>
+          <text x="126" y="136" text-anchor="middle" fill="#1565c0">x₂</text>
+          <text x="186" y="136" text-anchor="middle" fill="#1565c0">x₃</text>
+          <text x="246" y="136" text-anchor="middle" fill="#1565c0">x₄</text>
+    </g>
+    <text x="40" y="172" class="s">4 cheap forward passes</text>
+    <text x="40" y="190" class="s">each xᵢ ~ q(· | prefix, x₁…xᵢ₋₁)</text>
+
+    <!-- Panel 2: target -->
+    <rect x="326" y="56" width="268" height="150" class="panel" rx="8"/>
+    <text x="342" y="82" class="h">2 · Target model p (large)</text>
+    <text x="342" y="102" class="t">scores all γ+1 positions in</text>
+    <text x="342" y="119" class="t">ONE parallel pass</text>
+    <rect x="342" y="132" width="236" height="34" rx="5" fill="#f1ebf7" stroke="#5e35b1" stroke-width="1.4"/>
+    <text x="460" y="154" text-anchor="middle" class="mono" font-size="13" fill="#5e35b1">p(·|…x₁) … p(·|…x₄)</text>
+    <text x="342" y="186" class="s">decode is memory-bound: the weights are</text>
+    <text x="342" y="201" class="s">read once, whether for 1 position or 5</text>
+
+    <!-- Panel 3: verify -->
+    <rect x="628" y="56" width="268" height="150" class="panel" rx="8"/>
+    <text x="644" y="82" class="h">3 · Verify, left to right</text>
+    <text x="644" y="102" class="t">accept xᵢ with prob min(1, p(xᵢ)/q(xᵢ))</text>
+    <g class="mono" font-size="13">
+          <rect x="644" y="116" width="52" height="30" rx="5" class="tok" fill="#e6f2e7" stroke="#2e7d32"/>
+          <rect x="704" y="116" width="52" height="30" rx="5" class="tok" fill="#e6f2e7" stroke="#2e7d32"/>
+          <rect x="764" y="116" width="52" height="30" rx="5" class="tok" fill="#fbe7e7" stroke="#c62828"/>
+          <rect x="824" y="116" width="52" height="30" rx="5" class="tok" fill="#f3f3f3" stroke="#9e9e9e" stroke-dasharray="4 3"/>
+          <text x="670" y="136" text-anchor="middle" fill="#2e7d32">x₁ ✓</text>
+          <text x="730" y="136" text-anchor="middle" fill="#2e7d32">x₂ ✓</text>
+          <text x="790" y="136" text-anchor="middle" fill="#c62828">x₃ ✗</text>
+          <text x="850" y="136" text-anchor="middle" fill="#9e9e9e">x₄</text>
+    </g>
+    <text x="644" y="170" class="s">first rejection stops the run of drafts;</text>
+    <text x="644" y="185" class="s">x₄ is discarded unexamined. all four pass →</text>
+    <text x="644" y="200" class="s">a bonus token from p, free.</text>
+
+    <path class="arrow" d="M 292 131 L 322 131"/>
+    <path class="arrow" d="M 594 131 L 624 131"/>
+
+    <!-- Panel 4: the replacement -->
+    <rect x="24" y="236" width="872" height="120" class="panel" rx="8"/>
+    <text x="40" y="263" class="h">On rejection: sample the replacement from the residual, not from p</text>
+    <g class="mono" font-size="14">
+          <text x="40" y="294" fill="#1a1a1a">x₃′ ~ norm( max(0, p − q) )</text>
+    </g>
+    <text x="40" y="320" class="t">Acceptance already banked min(p, q); the residual is exactly the mass the draft under-proposed.</text>
+    <text x="40" y="340" class="t">Sum of the two paths: min(p,q) + max(0, p−q) = p, exactly.</text>
+    <rect x="612" y="276" width="268" height="62" rx="6" fill="#fff6ec" stroke="#e07b00" stroke-width="1.3"/>
+    <text x="628" y="298" class="t" font-weight="700" fill="#b35f00">The obvious fix is wrong:</text>
+    <text x="628" y="316" class="s">resampling from p instead gives</text>
+    <text x="628" y="331" class="s">min(p,q) + (1−β)·p ≠ p — measured bias 0.19</text>
+
+    <!-- Footer: measured -->
+    <rect x="24" y="380" width="872" height="128" rx="8" fill="#f0f0f0" stroke="#c9c9c9" stroke-width="1.2"/>
+    <text x="40" y="408" class="h" font-size="14">Measured on toy Markov chains, 400,000 tokens, seeded (spec_decode.py)</text>
+    <g class="t">
+          <text x="40" y="434">· per-state acceptance = 1 − TVD(p, q), to three decimals (e.g. 0.7192 predicted, 0.7197 measured)</text>
+          <text x="40" y="456">· output vs target chain: max per-state TVD 0.0031 — the direct-sampling noise floor is 0.0042</text>
+          <text x="40" y="478">· tokens per target pass: 2.124 measured vs 2.093 from (1−α^(γ+1))/(1−α) — the gap is the formula's i.i.d. assumption</text>
+          <text x="40" y="500">· hostile draft (α = 0.092): output still exact at TVD 0.0032 — a bad drafter costs time, never correctness</text>
+    </g>
+</svg>
