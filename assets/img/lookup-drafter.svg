@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b4532a"/>
+    </marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555555"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="600" fill="#ffffff"/>
+  <text x="20" y="30" font-size="17" font-weight="600" fill="#1f1f1f">Speculative sampling with a history-lookup drafter</text>
+  <text x="20" y="48" font-size="12" fill="#6b6b6b">the draft model is the context itself — zero weights, zero extra passes; verification unchanged</text>
+
+  <!-- Panel A: the lookup -->
+  <rect x="20" y="64" width="430" height="220" rx="6" fill="#fafaf8" stroke="#dddddd"/>
+  <text x="36" y="90" font-size="13" font-weight="600" fill="#1f1f1f">1 · draft = what followed last time</text>
+
+  <!-- token stream -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" text-anchor="middle">
+    <rect x="42"  y="130" width="36" height="34" fill="#ffffff" stroke="#c9c9c9"/><text x="60"  y="152" fill="#555555">E</text>
+    <rect x="86"  y="130" width="36" height="34" fill="#ffffff" stroke="#c9c9c9"/><text x="104" y="152" fill="#555555">B</text>
+    <rect x="130" y="130" width="36" height="34" fill="#f6e2d7" stroke="#b4532a" stroke-width="1.6"/><text x="148" y="152" fill="#8a3c1d" font-weight="700">C</text>
+    <rect x="174" y="130" width="36" height="34" fill="#ffffff" stroke="#b4532a" stroke-dasharray="4 3"/><text x="192" y="152" fill="#1f1f1f">A</text>
+    <rect x="218" y="130" width="36" height="34" fill="#ffffff" stroke="#b4532a" stroke-dasharray="4 3"/><text x="236" y="152" fill="#1f1f1f">D</text>
+    <rect x="262" y="130" width="36" height="34" fill="#ffffff" stroke="#b4532a" stroke-dasharray="4 3"/><text x="280" y="152" fill="#1f1f1f">E</text>
+    <rect x="306" y="130" width="36" height="34" fill="#ffffff" stroke="#c9c9c9"/><text x="324" y="152" fill="#555555">B</text>
+    <rect x="350" y="130" width="36" height="34" fill="#f6e2d7" stroke="#b4532a" stroke-width="1.6"/><text x="368" y="152" fill="#8a3c1d" font-weight="700">C</text>
+    <text x="404" y="152" fill="#999999">?</text>
+  </g>
+  <!-- arrow current C -> previous C -->
+  <path d="M 362 128 C 330 96, 186 96, 152 126" fill="none" stroke="#b4532a" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="257" y="104" font-size="11.5" fill="#8a3c1d" text-anchor="middle">previous occurrence of the current state</text>
+
+  <!-- draft bracket -->
+  <path d="M 174 172 L 174 180 L 298 180 L 298 172" fill="none" stroke="#b4532a" stroke-width="1.3"/>
+  <text x="236" y="196" font-size="12" fill="#8a3c1d" text-anchor="middle">the draft: γ tokens, proposed verbatim</text>
+
+  <text x="36" y="226" font-size="12" fill="#444444">drafter state: a lookup table of last positions —</text>
+  <text x="36" y="243" font-size="12" fill="#444444">integers, not weights. Drafting cost: a string match.</text>
+  <text x="36" y="268" font-size="11.5" fill="#6b6b6b">(prompt lookup decoding, Saxena 2023 · LLMA, Yang et al. 2023)</text>
+
+  <!-- Panel B: the rule -->
+  <rect x="470" y="64" width="430" height="220" rx="6" fill="#fafaf8" stroke="#dddddd"/>
+  <text x="486" y="90" font-size="13" font-weight="600" fill="#1f1f1f">2 · same rule, q is a point mass</text>
+
+  <text x="486" y="118" font-size="12.5" fill="#444444">target scores all γ+1 positions in one parallel pass, then:</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">
+    <rect x="486" y="132" width="398" height="30" fill="#edf3ec" stroke="#5e8c61"/>
+    <text x="498" y="151" fill="#2f5631">accept proposal x with  min(1, p/q) = p(x)</text>
+    <rect x="486" y="170" width="398" height="30" fill="#f6e7e2" stroke="#b4532a"/>
+    <text x="498" y="189" fill="#8a3c1d">reject → sample  norm(max(0, p−q)) = p minus x's mass</text>
+  </g>
+
+  <text x="486" y="226" font-size="12" fill="#444444">output stays exactly the target distribution: worst TVD 0.0154</text>
+  <text x="486" y="243" font-size="12" fill="#444444">vs a direct-sampling floor of 0.0143, over 400,000 tokens</text>
+  <text x="486" y="268" font-size="11" fill="#6b6b6b">acceptance = 1 − TVD(p, δx) = p(x): predicted 0.1156, measured 0.1156</text>
+
+  <!-- Panel C: the dial -->
+  <rect x="20" y="300" width="880" height="230" rx="6" fill="#fafaf8" stroke="#dddddd"/>
+  <text x="36" y="326" font-size="13" font-weight="600" fill="#1f1f1f">3 · the speedup is a property of the stream, priced in advance</text>
+  <text x="36" y="344" font-size="12" fill="#6b6b6b">tokens per target pass vs the chain's collision probability — predicted from the transition matrix alone (line), measured (dots)</text>
+
+  <!-- axes -->
+  <line x1="90" y1="500" x2="860" y2="500" stroke="#bbbbbb"/>
+  <line x1="90" y1="500" x2="90" y2="366" stroke="#bbbbbb"/>
+  <text x="475" y="524" font-size="11.5" fill="#6b6b6b" text-anchor="middle">collision probability  Σ πs Σ p(x|s)²  — how often the stream repeats itself</text>
+  <text x="60" y="436" font-size="11.5" fill="#6b6b6b" text-anchor="middle" transform="rotate(-90 60 436)">tokens / pass</text>
+
+  <!-- y ticks: t=1 at y=500, t=3 at y=370 -->
+  <g font-size="10.5" fill="#999999" text-anchor="end">
+    <text x="84" y="504">1.0</text>
+    <text x="84" y="439">2.0</text>
+    <text x="84" y="374">3.0</text>
+  </g>
+  <g stroke="#eeeeee"><line x1="90" y1="435" x2="860" y2="435"/><line x1="90" y1="370" x2="860" y2="370"/></g>
+  <!-- x ticks: alpha 0 at x=90, 0.8 at x=850 -->
+  <g font-size="10.5" fill="#999999" text-anchor="middle">
+    <text x="90" y="514">0</text>
+    <text x="280" y="514">0.2</text>
+    <text x="470" y="514">0.4</text>
+    <text x="660" y="514">0.6</text>
+    <text x="850" y="514">0.8</text>
+  </g>
+
+  <!-- predicted line: x = 90 + 950*alpha, y = 500 - 65*(t-1) -->
+  <!-- (0.087,1.095)->(173,494) (0.111,1.124)->(195,492) (0.219,1.279)->(298,482)
+       (0.345,1.520)->(418,466) (0.451,1.787)->(518,449) (0.721,2.883)->(775,378) -->
+  <polyline points="173,494 195,492 298,482 418,466 518,449 775,378" fill="none" stroke="#b4532a" stroke-width="1.8"/>
+  <!-- measured dots: 1.095->494, 1.124->492, 1.281->482, 1.541->465, 1.751->451, 2.925->375 -->
+  <g fill="#1f1f1f">
+    <circle cx="173" cy="494" r="3.4"/>
+    <circle cx="195" cy="492" r="3.4"/>
+    <circle cx="298" cy="482" r="3.4"/>
+    <circle cx="418" cy="465" r="3.4"/>
+    <circle cx="518" cy="451" r="3.4"/>
+    <circle cx="775" cy="375" r="3.4"/>
+  </g>
+  <text x="190" y="470" font-size="11" fill="#444444">flat stream: 1.10× — nothing to look up</text>
+  <text x="768" y="362" font-size="11" fill="#444444" text-anchor="end">repetitive stream: 2.93× measured, 2.88× predicted</text>
+
+  <!-- footer -->
+  <text x="36" y="556" font-size="11.5" fill="#6b6b6b">the free fix bought nothing: full-length drafts moved 1.273 → 1.268 tok/pass — at α = 0.22 the 4th position is reached w.p. 0.22⁴ ≈ 0.002</text>
+  <text x="36" y="574" font-size="11.5" fill="#6b6b6b">no second resident model — the Dec 22 RAM toll is gone; what remains is the workload. Seeded toy chains; every number from the run.</text>
+</svg>
