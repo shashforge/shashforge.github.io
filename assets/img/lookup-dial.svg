@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="920" height="600" fill="#ffffff"/>
+  <text x="20" y="30" font-size="17" font-weight="600" fill="#1f1f1f">The workload dial, read against real text</text>
+  <text x="20" y="48" font-size="12" fill="#6b6b6b">deterministic prompt-lookup decode, ngram 3→2, γ = 10 — no model, no randomness, drafts verified against the stream itself</text>
+
+  <!-- Panel 1: the rules -->
+  <rect x="20" y="64" width="430" height="160" rx="6" fill="#fafaf8" stroke="#dddddd"/>
+  <text x="36" y="90" font-size="13" font-weight="600" fill="#1f1f1f">1 · two rules carry all the honesty</text>
+  <g font-size="12" fill="#444444">
+    <text x="36" y="115">a match must end strictly before the current position:</text>
+    <text x="36" y="131">the drafter never finds itself at distance zero</text>
+    <text x="36" y="154">a history draft is clipped at the current position:</text>
+    <text x="36" y="170">only text that exists is ever proposed</text>
+  </g>
+  <text x="36" y="200" font-size="11.5" fill="#8a3c1d">the control: breaking both measured 10.98 tok/pass on every</text>
+  <text x="36" y="215" font-size="11.5" fill="#8a3c1d">stream, acceptance exactly 10.00 — the instrument, not the data</text>
+
+  <!-- Panel 2: what the number means -->
+  <rect x="470" y="64" width="430" height="160" rx="6" fill="#fafaf8" stroke="#dddddd"/>
+  <text x="486" y="90" font-size="13" font-weight="600" fill="#1f1f1f">2 · what one number means</text>
+  <g font-size="12" fill="#444444">
+    <text x="486" y="115">each round: match the suffix, propose up to 10 tokens</text>
+    <text x="486" y="131">that followed last time, keep the true prefix — one pass,</text>
+    <text x="486" y="147">accepted + 1 tokens emitted</text>
+    <text x="486" y="170">= the workload's position on the dial: exact if the</text>
+    <text x="486" y="186">target's greedy output is this text, an upper bound otherwise</text>
+  </g>
+  <text x="486" y="212" font-size="11.5" fill="#6b6b6b">word-level tokens, coarser than BPE — stated, not hidden</text>
+
+  <!-- Panel 3: the dial -->
+  <rect x="20" y="240" width="880" height="290" rx="6" fill="#fafaf8" stroke="#dddddd"/>
+  <text x="36" y="266" font-size="13" font-weight="600" fill="#1f1f1f">3 · tokens per target pass, five real streams</text>
+
+  <!-- grid: value 1.0 at x=280, 4.5 at x=860; 174.3 px per unit -->
+  <g stroke="#e8e8e8">
+    <line x1="280" y1="284" x2="280" y2="496"/>
+    <line x1="454" y1="284" x2="454" y2="496"/>
+    <line x1="629" y1="284" x2="629" y2="496"/>
+    <line x1="803" y1="284" x2="803" y2="496"/>
+  </g>
+  <g font-size="10.5" fill="#999999" text-anchor="middle">
+    <text x="280" y="510">1.0</text>
+    <text x="454" y="510">2.0</text>
+    <text x="629" y="510">3.0</text>
+    <text x="803" y="510">4.0</text>
+  </g>
+
+  <g font-size="12">
+    <!-- prose 1.125 -->
+    <text x="272" y="305" fill="#444444" text-anchor="end">prose: this log, 18 entries</text>
+    <rect x="280" y="293" width="22" height="16" fill="#c9c9c9"/>
+    <text x="308" y="305" fill="#6b6b6b" font-size="11.5">1.125 — the flat end, as called on Friday</text>
+    <!-- rewrite 1.372 -->
+    <text x="272" y="345" fill="#444444" text-anchor="end">code-rewrite: spec_lookup from spec_decode</text>
+    <rect x="280" y="333" width="65" height="16" fill="#c9c9c9"/>
+    <text x="351" y="345" fill="#6b6b6b" font-size="11.5">1.372 — kept the ideas, not the text</text>
+    <!-- code 1.486 -->
+    <text x="272" y="385" fill="#444444" text-anchor="end">code: argparse.py, from nothing</text>
+    <rect x="280" y="373" width="85" height="16" fill="#c9c9c9"/>
+    <text x="371" y="385" fill="#6b6b6b" font-size="11.5">1.486</text>
+    <!-- records 1.913 -->
+    <text x="272" y="425" fill="#444444" text-anchor="end">records: dpkg status, 200 KB</text>
+    <rect x="280" y="413" width="159" height="16" fill="#c9c9c9"/>
+    <text x="445" y="425" fill="#6b6b6b" font-size="11.5">1.913</text>
+    <!-- edit 4.378 -->
+    <text x="272" y="465" fill="#8a3c1d" text-anchor="end" font-weight="600">code-edit: argparse 3.13 from 3.11</text>
+    <rect x="280" y="453" width="589" height="16" fill="#b4532a"/>
+    <text x="724" y="448" fill="#8a3c1d" font-size="11.5" font-weight="600">4.378</text>
+  </g>
+  <text x="365" y="489" font-size="11.5" fill="#8a3c1d">same 18,753 tokens as the from-nothing row: drafted from their own previous version, 2.9×</text>
+
+  <!-- footer -->
+  <text x="36" y="556" font-size="11.5" fill="#6b6b6b">greed lost to recency: preferring the longest draft over the most recent measured 4.107 vs 4.378 on the edit, 1.339 vs 1.372 on the rewrite</text>
+  <text x="36" y="574" font-size="11.5" fill="#6b6b6b">what this is not: a real tokenizer, a model, or a phone — the benchmark lane's column is still owed; tonight names which rows will repay it</text>
+</svg>
